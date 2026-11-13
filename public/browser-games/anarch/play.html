@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anarch — emu browser-native</title>
+    <meta
+      name="description"
+      content="Play Anarch, a CC0 public-domain browser FPS, self-hosted by emu."
+    />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #171713;
+        color: #e9e4d0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #3a3a32;
+        background: #1f1f1a;
+      }
+      header a {
+        color: #b5c0c4;
+        text-decoration: none;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+      }
+      header a:hover, header a:focus-visible { color: #f4c95d; }
+      header span { color: #8f8b7a; font-size: 11px; letter-spacing: 0.08em; }
+      main { padding: 16px; }
+      canvas {
+        display: block;
+        margin: 10px auto 24px;
+        max-width: 100%;
+        height: auto;
+        background: #000;
+        image-rendering: pixelated;
+        border: 1px solid #3a3a32;
+      }
+      table {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        border-collapse: collapse;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      td { width: 11%; padding: 2px; }
+      button {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #6b6754;
+        background: #2a2a23;
+        color: #e9e4d0;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:active { background: #3a3a32; }
+      .note { max-width: 560px; margin: 18px auto 0; color: #8f8b7a; font-size: 11px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/browser-games/anarch">← BACK TO ANARCH</a>
+      <span>ANARCH · CC0 · SELF-HOSTED</span>
+    </header>
+    <main>
+      <canvas
+        class="emscripten"
+        id="canvas"
+        oncontextmenu="event.preventDefault()"
+        tabindex="-1"
+      ></canvas>
+      <script>
+        function down(n) { pressFunc(n, 1); }
+        function up(n) { pressFunc(n, 0); }
+        Module = {
+          print: function (n) { console.log(n); },
+          printErr: function (n) { console.error(n); },
+          canvas: document.getElementById("canvas"),
+          onRuntimeInitialized: function () {
+            pressFunc = Module.cwrap("webButton", "", ["number", "number"]);
+          },
+        };
+      </script>
+      <script async src="./anarch.js"></script>
+      <table
+        onselectstart="return false"
+        style="user-select: none; -moz-user-select: none; -ms-user-select: none; -webkit-user-select: none"
+        unselectable="on"
+        aria-label="On-screen controls"
+      >
+        <tr>
+          <td></td>
+          <td><button onmousedown="down(0)" onmouseout="up(0)" onmouseup="up(0)" ontouchend="up(0)" ontouchstart="down(0)" aria-label="Move forward">U</button></td>
+          <td></td>
+          <td></td>
+          <td><button onmousedown="down(4)" onmouseout="up(4)" onmouseup="up(4)" ontouchend="up(4)" ontouchstart="down(4)" aria-label="Strafe left">A</button></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td><button onmousedown="down(3)" onmouseout="up(3)" onmouseup="up(3)" ontouchend="up(3)" ontouchstart="down(3)" aria-label="Turn left">L</button></td>
+          <td></td>
+          <td><button onmousedown="down(1)" onmouseout="up(1)" onmouseup="up(1)" ontouchend="up(1)" ontouchstart="down(1)" aria-label="Move backward">R</button></td>
+          <td></td>
+          <td></td>
+          <td><button onmousedown="down(5)" onmouseout="up(5)" onmouseup="up(5)" ontouchend="up(5)" ontouchstart="down(5)" aria-label="Shoot">B</button></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><button onmousedown="down(2)" onmouseout="up(2)" onmouseup="up(2)" ontouchend="up(2)" ontouchstart="down(2)" aria-label="Turn right">D</button></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td><button onmousedown="down(6)" onmouseout="up(6)" onmouseup="up(6)" ontouchend="up(6)" ontouchstart="down(6)" aria-label="Menu">C</button></td>
+        </tr>
+      </table>
+      <p class="note">
+        Anarch is public domain (CC0 1.0). Keyboard, mouse, and touch controls work.
+        This build is served from emu; nothing is uploaded. Source and license:
+        <a href="/browser-games/anarch">project details</a>.
+      </p>
+    </main>
+  </body>
+</html>

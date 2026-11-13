@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+# Binary assets: never diff, merge, or convert these as text.
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff2 binary
+*.wasm binary
+*.data binary
+*.zip binary
+*.wad binary
+*.7z binary
+
+# Vendored engine/cores and licensed fixtures are third-party content.
+public/emulatorjs/** linguist-vendored
+public/fixtures/** linguist-vendored
+public/browser-games/** linguist-vendored

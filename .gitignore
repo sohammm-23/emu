@@ -1,0 +1,19 @@
+psycho/
+node_modules/
+.next/
+out/
+# Local secrets and platform env files — never commit.
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+.DS_Store
+output/
+.agents/
+skills-lock.json
+*.tsbuildinfo
+test-results/
+playwright-report/
+playwright-report-devices/
+blob-report/

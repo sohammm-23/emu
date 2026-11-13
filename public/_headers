@@ -1,0 +1,31 @@
+# Cloudflare Pages headers (ADR-0001).
+# The app is a static export, so these are the production equivalent of
+# `headers()` in next.config.ts. Keep the COOP/COEP pair in sync with dev.
+
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+
+# Hashed build assets are immutable.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# EmulatorJS engine + cores are content-addressed by version and immutable.
+/emulatorjs/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Homebrew fixtures are small and safe to cache for a day.
+/fixtures/*
+  Cache-Control: public, max-age=86400
+
+# Browser-native payloads use fixed filenames, so a day is safer than
+# immutable: a refreshed Anarch build must not be pinned in caches forever.
+/browser-games/anarch/*
+  Cache-Control: public, max-age=86400

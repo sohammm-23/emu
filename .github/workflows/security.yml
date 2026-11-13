@@ -1,0 +1,24 @@
+name: Security
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # High/critical only: the remaining moderate advisories are in
+      # dev-only tooling, not in the browser bundle or production deps.
+      - run: npm audit --audit-level=high
+      - run: npm run fixtures:check
+      - run: npm run cores:check

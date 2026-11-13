@@ -1,0 +1,30 @@
+name: Fixture provenance
+
+on:
+  push:
+    paths:
+      - "public/fixtures/**"
+      - "scripts/**"
+      - "src/lib/systems.ts"
+      - ".github/workflows/fixtures.yml"
+  pull_request:
+    paths:
+      - "public/fixtures/**"
+      - "scripts/**"
+      - "src/lib/systems.ts"
+      - ".github/workflows/fixtures.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run fixtures:check
