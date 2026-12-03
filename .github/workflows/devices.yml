@@ -19,7 +19,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:devices
+      # Firefox on Linux needs an X display to create a WebGL context
+      # (headless GL fails even with software-rendering prefs); Xvfb
+      # (preinstalled on ubuntu runners) + llvmpipe provide it for CI.
+      - run: xvfb-run --auto-servernum npm run test:devices
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
