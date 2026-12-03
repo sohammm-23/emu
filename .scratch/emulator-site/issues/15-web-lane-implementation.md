@@ -56,4 +56,4 @@ Ship the minimal browser-native lane approved in ticket 13:
   texture pack.
 - Warzone stays outbound by design (45–60 MB, desktop-first); do not copy its
   payload into the static origin.
-- The lane uses no iframes; the production CSP keeps `frame-src 'none'`.
+- 2026-11-20 update: Anarch now uses a same-origin iframe inside the EMU Pocket console wrapper. `frame-src 'self'` and `frame-ancestors 'self'` permit only that same-origin shell; external frames remain blocked. Outbound Warzone is never framed.

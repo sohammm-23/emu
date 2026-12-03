@@ -124,7 +124,7 @@ Everything visual goes here. The final direction is **clean, minimal, profession
 
 ### Phase 5 — Web security ✅ done
 - [x] `public/_headers`: COOP `same-origin`, COEP `require-corp` + CORP, HSTS, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`
-- [x] CSP: `default-src 'self'`; scripts limited to self/inline/wasm/eval/blob (EmulatorJS needs eval); no iframes near the player (`frame-src 'none'`); engine CDN blocked in production; dev gets a relaxed CSP for HMR
+- [x] CSP: `default-src 'self'`; scripts limited to self/inline/wasm/eval/blob (EmulatorJS needs eval); same-origin only game wrappers (`frame-src 'self'` + `frame-ancestors 'self'`, external frames blocked); engine CDN blocked in production; dev gets a relaxed CSP for HMR
 - [x] Structural no-upload guarantee — no route handler/API/upload path exists, and `tests/e2e/no-upload.spec.ts` loads a real local ROM while recording/aborting every non-Next `POST`/`PUT`/`PATCH`
 - [x] Supply chain: lockfile committed; unused `@emulatorjs/*` npm deps removed (engine is vendored, 296 MB lighter); `.github/workflows/security.yml` runs `npm audit --audit-level=high`; production audit reports 0 vulnerabilities
 - [x] Privacy page, Terms, Takedown page (placeholder `@emu.example` contacts to replace at launch); footer links live

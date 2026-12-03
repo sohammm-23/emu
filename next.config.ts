@@ -16,10 +16,10 @@ const devCsp = [
   "child-src 'self' blob:",
   "media-src 'self' blob: data:",
   "object-src 'none'",
-  "frame-src 'none'",
+  "frame-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self'",
 ].join("; ");
 
 const nextConfig: NextConfig = {

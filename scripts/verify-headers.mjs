@@ -49,7 +49,7 @@ async function main() {
   expectHeader(home, "cross-origin-opener-policy", "same-origin", "COOP");
   expectHeader(home, "cross-origin-embedder-policy", "require-corp", "COEP");
   expectHeader(home, "content-security-policy", "default-src 'self'", "CSP default-src");
-  expectHeader(home, "content-security-policy", "frame-src 'none'", "CSP frame-src");
+  expectHeader(home, "content-security-policy", "frame-src 'self'", "CSP frame-src");
   expectHeader(home, "x-content-type-options", "nosniff", "nosniff");
   expectHeader(home, "referrer-policy", "no-referrer", "Referrer-Policy");
   expectHeader(home, "permissions-policy", "camera=()", "Permissions-Policy");

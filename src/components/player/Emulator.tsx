@@ -57,7 +57,6 @@ export function Emulator({
     let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
     let flushTimer: ReturnType<typeof setInterval> | undefined;
     let detachFlush: (() => void) | undefined;
-    let touchTimer: ReturnType<typeof setTimeout> | undefined;
 
     const report = (next: EmulatorStatus, message?: string) => {
       if (cancelled) return;
@@ -148,11 +147,7 @@ export function Emulator({
           defaultOptions: {
             "save-state-location": "browser",
             "save-save-interval": "30",
-            ...(attractMode
-              ? { "virtual-gamepad": "disabled" }
-              : typeof navigator !== "undefined" && navigator.maxTouchPoints > 0
-                ? { "virtual-gamepad": "enabled" }
-                : {}),
+            "virtual-gamepad": "disabled",
             ...system.defaultOptions,
           },
         };
@@ -197,14 +192,9 @@ export function Emulator({
               .querySelectorAll(".ejs_popup_container, .ejs_menu_bar, .ejs_context_menu")
               .forEach((element) => element.remove());
           } else {
-            if (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0) {
-              instance?.toggleVirtualGamepad?.(true);
-              // The engine's first resize can schedule a 250ms hide of the
-              // virtual gamepad. Re-assert touch controls after that window.
-              touchTimer = setTimeout(() => {
-                if (!cancelled) instance?.toggleVirtualGamepad?.(true);
-              }, 400);
-            }
+            instance?.elements?.parent
+              .querySelectorAll(".ejs_popup_container")
+              .forEach((element) => element.remove());
             const savePath = instance?.gameManager?.getSaveFilePath?.();
             if (savePath) callbacksRef.current.onSavePath?.(savePath);
             void resumeAudio(instance!).then((state) => {
@@ -277,7 +267,6 @@ export function Emulator({
       if (pollTimer) clearInterval(pollTimer);
       if (timeoutTimer) clearTimeout(timeoutTimer);
       if (flushTimer) clearInterval(flushTimer);
-      if (touchTimer) clearTimeout(touchTimer);
       detachFlush?.();
       host?.removeEventListener("pointerdown", unlockAudio);
       host?.removeEventListener("keydown", unlockAudio);

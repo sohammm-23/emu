@@ -70,6 +70,7 @@ export type EmulatorJSInstance = {
     getSaveFilePath?: () => string;
     loadSaveFiles?: () => void;
     supportsStates?: () => boolean;
+    simulateInput?: (player: number, index: number, value: number) => void;
   };
   elements?: EngineElement;
   canvas?: HTMLCanvasElement;

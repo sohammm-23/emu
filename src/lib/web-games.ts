@@ -38,7 +38,7 @@ export const WEB_GAMES: readonly WebGame[] = [
     license: "CC0 1.0",
     licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/",
     sourceUrl: "https://github.com/szymor/anarch",
-    playUrl: "/browser-games/anarch/play.html",
+    playUrl: "/browser-games/anarch/play",
     mode: "self-hosted",
     loadSize: "0.9 MB",
     input: "Keyboard, mouse, touch",

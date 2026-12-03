@@ -268,3 +268,7 @@ performance budget, and Phase 8 deployment is still the priority.
 - Candidate list: The Gaming Emporium, "Open Source"
   (<https://thegamingemporium.com/categories/open-source/>), filtered to the
   fully-free class.
+
+## Addendum — same-origin console wrapper (2026-11-20)
+
+The no-iframe rule was narrowed by the console-interface requirement. Anarch may now be embedded only from our own origin inside the EMU Pocket UI. Production CSP therefore uses `frame-src 'self'` and `frame-ancestors 'self'`; external game sites and third-party frames remain blocked. Outbound Warzone is still never framed.

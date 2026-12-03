@@ -19,10 +19,12 @@ import {
   Upload,
 } from "pixelarticons/react";
 import { BootRitual } from "./BootRitual";
-import { ControlsOverlay } from "./ControlsOverlay";
+import { PocketCustomizer } from "./PocketCustomizer";
+import { PocketSidePanel } from "./PocketSidePanel";
 import { DsLayoutSwitcher } from "./DsLayoutSwitcher";
 import { Emulator, type EmulatorStatus } from "./Emulator";
 import { PlayerShell } from "./PlayerShell";
+import { usePocketCustomization } from "./usePocketCustomization";
 import { SystemBadge } from "@/components/ui/SystemBadge";
 import { usePreferences } from "@/components/ui/Preferences";
 import type { EmulatorJSInstance } from "@/lib/emulatorjs";
@@ -30,6 +32,7 @@ import { hasSaveState } from "@/lib/engine-storage";
 import { getFixture, loadFixtureBlob } from "@/lib/fixtures";
 import { getGame, touchGame, updateGameSavePaths } from "@/lib/game-store";
 import { extensionOf, getSystem, type SystemDefinition } from "@/lib/systems";
+import type { PocketCategory } from "@/lib/pocket";
 
 type Playable = {
   name: string;
@@ -40,6 +43,7 @@ type Playable = {
   gameId?: string;
   fixtureId?: string;
   sourceUrl?: string;
+  screenshot?: string;
   author?: string;
   license?: string;
 };
@@ -53,6 +57,10 @@ type LoadState =
 export function PlayerClient() {
   const { crt, setCrt } = usePreferences();
   const [load, setLoad] = useState<LoadState>({ kind: "loading" });
+  const playableForCustomization = load.kind === "ready" ? load.playable : undefined;
+  const { customization, update, reset, shuffle } = usePocketCustomization(
+    playableForCustomization?.system.id ?? "gb",
+  );
   const [started, setStarted] = useState(false);
   const [booting, setBooting] = useState(false);
   const [status, setStatus] = useState<EmulatorStatus>("loading");
@@ -64,6 +72,7 @@ export function PlayerClient() {
   const [gamepadCount, setGamepadCount] = useState(0);
   const [notice, setNotice] = useState<string | undefined>();
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [customizerCategory, setCustomizerCategory] = useState<PocketCategory>("shell");
   const [aspect, setAspect] = useState<"contain" | "stretch">("contain");
   const [screenshotBusy, setScreenshotBusy] = useState(false);
 
@@ -108,6 +117,7 @@ export function PlayerClient() {
               source: "fixture",
               fixtureId: fixture.id,
               sourceUrl: fixture.source,
+              screenshot: fixture.screenshot,
               author: fixture.author,
               license: fixture.license,
             },
@@ -156,6 +166,10 @@ export function PlayerClient() {
 
   const playable = load.kind === "ready" ? load.playable : undefined;
   const finishBoot = useCallback(() => setBooting(false), []);
+  const openCustomizer = (category: PocketCategory) => {
+    setCustomizerCategory(category);
+    setControlsOpen(true);
+  };
 
   const stop = () => {
     setStarted(false);
@@ -298,7 +312,7 @@ export function PlayerClient() {
             <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance} onClick={togglePause}>{paused ? <Play width={16} height={16} aria-hidden="true" /> : <Pause width={16} height={16} aria-hidden="true" />}{paused ? "RESUME" : "PAUSE"}</button>
             <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance} onClick={saveState}><Save width={16} height={16} aria-hidden="true" /> SAVE</button>
             <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance} onClick={() => void loadState()}><Upload width={16} height={16} aria-hidden="true" /> LOAD</button>
-            <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance} onClick={() => setControlsOpen(true)}><Keyboard width={16} height={16} aria-hidden="true" /> REMAP</button>
+            <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance} onClick={() => openCustomizer("shell")}><Keyboard width={16} height={16} aria-hidden="true" /> CUSTOMIZE</button>
             <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance || screenshotBusy} onClick={() => void takeScreenshot()}><Camera width={16} height={16} aria-hidden="true" /> {screenshotBusy ? "CAPTURING" : "CAPTURE"}</button>
             <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" disabled={!instance} onClick={fullscreen}><AspectRatio width={16} height={16} aria-hidden="true" /> FULLSCREEN</button>
             <button type="button" className="pixel-button pixel-button--small pixel-button--secondary" onClick={stop}><Stop width={16} height={16} aria-hidden="true" /> STOP</button>
@@ -328,6 +342,7 @@ export function PlayerClient() {
                 setStatus("loading");
                 setDetail(undefined);
               }}><Play width={20} height={20} aria-hidden="true" /> PRESS START</button>
+              <button type="button" className="pixel-button pixel-button--secondary" onClick={() => openCustomizer("shell")}><Layout width={16} height={16} aria-hidden="true" /> CUSTOMIZE</button>
               <span>Audio unlocks after input. Your file stays here.</span>
             </div>
 
@@ -348,8 +363,22 @@ export function PlayerClient() {
         </div>
       ) : (
         <>
-          <div className="player-stack">
-            <PlayerShell system={system} crt={crt} aspect={aspect}>
+          <div className="player-experience">
+            <PocketSidePanel
+              customization={customization}
+              update={update}
+              onEditControls={() => openCustomizer("controls")}
+              onOpenStudio={() => openCustomizer("shell")}
+            />
+            <div className="player-stack">
+            <PlayerShell
+              system={system}
+              crt={crt}
+              aspect={aspect}
+              customization={customization}
+              instance={instance}
+              onCustomize={() => openCustomizer("shell")}
+            >
               <Emulator
                 system={system}
                 rom={playable.blob}
@@ -358,9 +387,6 @@ export function PlayerClient() {
                 onStatus={(next, message) => {
                   setStatus(next);
                   setDetail(message);
-                  if (next === "running" && typeof navigator !== "undefined" && navigator.maxTouchPoints > 0) {
-                    setTouchControls(true);
-                  }
                 }}
                 onInstance={setInstance}
                 onAudioState={setAudioState}
@@ -370,6 +396,7 @@ export function PlayerClient() {
               />
             </PlayerShell>
             {booting && <div className="boot-overlay"><BootRitual system={system} onDone={finishBoot} /></div>}
+            </div>
           </div>
 
           {system.dualScreen && (
@@ -403,7 +430,18 @@ export function PlayerClient() {
         </>
       )}
 
-      <ControlsOverlay instance={instance} system={system} open={controlsOpen} onClose={() => setControlsOpen(false)} />
+      <PocketCustomizer
+        instance={instance}
+        system={system}
+        open={controlsOpen}
+        onClose={() => setControlsOpen(false)}
+        customization={customization}
+        update={update}
+        reset={reset}
+        shuffle={shuffle}
+        previewImage={playable.screenshot}
+        initialCategory={customizerCategory}
+      />
     </main>
   );
 }

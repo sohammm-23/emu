@@ -17,3 +17,7 @@ test-results/
 playwright-report/
 playwright-report-devices/
 blob-report/
+
+# SSH keys accidentally placed in repo dir
+/desktop
+/desktop.pub

@@ -11,9 +11,10 @@ type PixelDialogProps = {
   label?: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 };
 
-export function PixelDialog({ title, label, onClose, children }: PixelDialogProps) {
+export function PixelDialog({ title, label, onClose, children, className }: PixelDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
 
@@ -65,7 +66,7 @@ export function PixelDialog({ title, label, onClose, children }: PixelDialogProp
     }}>
       <div
         ref={panelRef}
-        className="pixel-dialog__panel"
+        className={`pixel-dialog__panel${className ? ` ${className}` : ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="pixel-dialog-title"

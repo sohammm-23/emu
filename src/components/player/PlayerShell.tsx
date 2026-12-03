@@ -1,58 +1,101 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { Layout } from "pixelarticons/react";
+import type { EmulatorJSInstance } from "@/lib/emulatorjs";
+import {
+  getPocketStyle,
+  type PocketCategory,
+  type PocketCustomization,
+} from "@/lib/pocket";
 import type { SystemDefinition } from "@/lib/systems";
+import { PocketControls } from "./PocketControls";
 
 type PlayerShellProps = {
   system: SystemDefinition;
   crt: boolean;
   aspect: "contain" | "stretch";
   children: ReactNode;
-  compact?: boolean;
+  customization: PocketCustomization;
+  instance?: EmulatorJSInstance | null;
+  onCustomize?: () => void;
+  preview?: boolean;
+  onPartSelect?: (category: PocketCategory) => void;
+  onInput?: (buttonId: number, value: 0 | 1) => void;
 };
 
-export function PlayerShell({ system, crt, aspect, children, compact = false }: PlayerShellProps) {
-  const isDmgshell = system.id === "gb" || system.id === "gbc" || system.id === "gba";
-
+export function PlayerShell({
+  system,
+  crt,
+  aspect,
+  children,
+  customization,
+  instance,
+  onCustomize,
+  preview = false,
+  onPartSelect,
+  onInput,
+}: PlayerShellProps) {
   return (
     <section
-      className={`console-shell console-shell--${system.id}${compact ? " console-shell--compact" : ""}`}
+      className={`pocket-shell console-shell--${system.id}${preview ? " pocket-shell--preview" : ""}`}
       data-system={system.id}
-      aria-label={`${system.name} console frame`}
+      data-decal={customization.decal}
+      style={getPocketStyle(customization)}
+      aria-label={`EMU Pocket, ${system.name}`}
     >
-      <div className="console-shell__header">
-        <span className="pixel-font">EMU / {system.shortName}</span>
-        <span className="console-shell__power"><i aria-hidden="true" /> POWER</span>
-      </div>
-      <div className="console-shell__slot" aria-hidden="true">
-        {system.id === "psx" ? "DISC DRIVE / LOCAL IMAGE" : system.id === "psp" ? "UMD / LOCAL IMAGE" : "CARTRIDGE SLOT"}
-      </div>
-      <div className={`console-screen${crt ? " crt-on" : ""}`} data-aspect={aspect}>
-        {children}
-        {crt && <div className="console-screen__crt" aria-hidden="true" />}
-      </div>
-      {system.dualScreen && <div className="console-shell__hinge" aria-hidden="true"><span /><span /><span /></div>}
-      <div className="console-shell__controls" aria-hidden="true">
-        {isDmgshell ? (
-          <>
-            <span className="dpad-motif"><i /><b /></span>
-            <span className="shell-wordmark pixel-font">DOT MATRIX / LOCAL</span>
-            <span className="button-motif"><i>A</i><i>B</i></span>
-          </>
-        ) : system.id === "psx" ? (
-          <>
-            <span className="memory-slots pixel-font">MEMORY CARD 1&nbsp;&nbsp; / &nbsp;&nbsp;MEMORY CARD 2</span>
-            <span className="shell-wordmark pixel-font">LOCAL STATION</span>
-          </>
-        ) : system.dualScreen ? (
-          <>
-            <span className="shell-wordmark pixel-font">DUAL SCREEN / TOUCH</span>
-            <span className="button-motif"><i>X</i><i>A</i><i>B</i><i>Y</i></span>
-          </>
+      <div className="pocket-shell__top">
+        {preview ? (
+          <button type="button" className="pocket-wordmark" onClick={() => onPartSelect?.("shell")}>
+            EMU <span>POCKET</span>
+          </button>
         ) : (
-          <>
-            <span className="shell-wordmark pixel-font">{system.shortName} / INPUT 01</span>
-            <span className="button-motif"><i>A</i><i>B</i></span>
-          </>
+          <span className="pocket-wordmark">EMU <span>POCKET</span></span>
         )}
+        <span className="pocket-power"><i aria-hidden="true" /> POWER</span>
+      </div>
+
+      <div className="pocket-bezel">
+        <div
+          className={`pocket-screen console-screen${crt ? " crt-on" : ""}`}
+          data-aspect={aspect}
+          data-screen-filter={customization.screenFilter}
+        >
+          {children}
+          {crt && <div className="console-screen__crt" aria-hidden="true" />}
+          {preview && (
+            <button type="button" className="pocket-screen__picker" onClick={() => onPartSelect?.("screen")}>
+              SCREEN
+            </button>
+          )}
+        </div>
+      </div>
+
+      {system.dualScreen && <div className="pocket-hinge" aria-hidden="true"><span /><span /><span /></div>}
+
+      <PocketControls
+        system={system}
+        customization={customization}
+        instance={instance}
+        preview={preview}
+        onPartSelect={onPartSelect}
+        onInput={onInput}
+      />
+
+      <div className="pocket-shell__bottom">
+        <span className="pocket-speaker" aria-hidden="true">
+          {Array.from({ length: 8 }, (_, index) => <i key={index} />)}
+        </span>
+        {preview ? (
+          <button type="button" className="pocket-customize" onClick={() => onPartSelect?.("shell")}>
+            SHELL
+          </button>
+        ) : onCustomize ? (
+          <button type="button" className="pocket-customize" aria-label="Customize handheld" title="Customize handheld" onClick={onCustomize}>
+            <Layout width={16} height={16} aria-hidden="true" />
+            <span>CUSTOMIZE</span>
+          </button>
+        ) : <span />}
       </div>
     </section>
   );
