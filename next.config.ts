@@ -24,6 +24,8 @@ const devCsp = [
 
 const nextConfig: NextConfig = {
   output: "export",
+  // Hide the dev-tools route badge (also keeps README screenshots clean).
+  devIndicators: false,
   images: {
     unoptimized: true,
   },

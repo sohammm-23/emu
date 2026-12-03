@@ -3,12 +3,26 @@
 **Local-first retro game emulator for the browser.** Bring your own files or play
 free homebrew — no accounts, no uploads, no ROM hosting.
 
-![emu home page](docs/assets/emu-home.png)
+![emu home page — game library, console picker, and local-play panel](docs/assets/emu-home.png)
 
 emu is a static Next.js site that runs console games entirely in the browser with
 EmulatorJS WebAssembly cores. Your game files are read with the File API, stored
 in IndexedDB, and never sent to a server. A separate lane catalogues free games
 with official browser-native builds.
+
+## Screenshots
+
+Games boot from free homebrew cartridges and run inside the customizable
+**EMU Pocket** handheld shell — skinnable faceplate, remappable buttons, and
+console-accurate screen options.
+
+| Freedoom: Phase 1 (DOOM engine) | Delve (Nintendo DS, dual-screen + touch) |
+|---|---|
+| ![Freedoom: Phase 1 running in the emu pocket shell](docs/assets/emu-pocket-doom.png) | ![Delve running with dual screens in the emu pocket shell](docs/assets/emu-pocket-nds.png) |
+
+| Gothicvania (SNES) | Browser-native games (no emulator, no ROM) |
+|---|---|
+| ![Gothicvania running in the emu pocket shell](docs/assets/emu-pocket-snes.png) | ![Browser-native games lane](docs/assets/emu-browser-games.png) |
 
 ## Principles
 
@@ -82,6 +96,7 @@ Open <http://localhost:3000>. No environment variables or API keys are needed.
 | `npm run fixtures:check` | Verify manifest, licenses, hashes, screenshots |
 | `npm run cores:check` | Verify every vendored core has a payload |
 | `npm run verify:headers` | Check the production header contract |
+| `npx tsx scripts/capture-screens.mts` | Capture README screenshots from a running dev server |
 
 Run the real-browser suite against a deployed URL:
 
