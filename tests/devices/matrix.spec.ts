@@ -15,8 +15,11 @@ test("boots GBA Hello on this device", async ({ page }) => {
   test.slow();
 
   await bootFixture(page, game);
-  await page.waitForTimeout(1_500);
-  expect(await countNonBlackPixels(page)).toBeGreaterThan(100);
+  // Software-GL runners (CI Firefox under Xvfb) can be slow to first paint;
+  // poll instead of a fixed wait so a late first frame still passes.
+  await expect
+    .poll(async () => countNonBlackPixels(page), { timeout: 20_000 })
+    .toBeGreaterThan(100);
 
   const project = test.info().project.name;
   if (project === "android-chrome" || project === "ios-safari") {
