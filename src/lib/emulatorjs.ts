@@ -138,6 +138,20 @@ export function loadEmulatorJS(): Promise<void> {
       script.src = SCRIPT_PATH;
       script.async = true;
       script.dataset.emulatorjs = "true";
+      // Compat shim: the vendored engine probes the MediaRecorder global,
+      // unguarded, while building its settings menu. Firefox and some WebKit
+      // builds lack it (or deny it headless), which aborted engine boot
+      // before this patch. An inert fallback keeps boot intact; video
+      // recording was already unavailable on those browsers.
+      const w = window as typeof window & { MediaRecorder?: unknown };
+      if (typeof w.MediaRecorder === "undefined") {
+        w.MediaRecorder = class {
+          static isTypeSupported(): boolean {
+            return false;
+          }
+        } as unknown as typeof MediaRecorder;
+        console.info("emu: MediaRecorder unavailable; engine boot shim applied.");
+      }
       document.head.appendChild(script);
     }
   });

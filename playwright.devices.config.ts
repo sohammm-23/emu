@@ -2,6 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
+// CI runners are headless with no GPU; give Chromium a software WebGL path
+// so engine boot matches what real user machines get.
+const ciChromiumArgs = process.env.CI
+  ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+  : [];
+
 export default defineConfig({
   testDir: "./tests/devices",
   fullyParallel: false,
@@ -17,12 +23,12 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium-desktop", use: { ...devices["Desktop Chrome"], launchOptions: { args: ciChromiumArgs } } },
     { name: "firefox-desktop", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit-desktop", use: { ...devices["Desktop Safari"] } },
-    { name: "android-chrome", use: { ...devices["Pixel 7"] } },
+    { name: "android-chrome", use: { ...devices["Pixel 7"], launchOptions: { args: ciChromiumArgs } } },
     { name: "ios-safari", use: { ...devices["iPhone 15"] } },
-    { name: "throttled-chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "throttled-chromium", use: { ...devices["Desktop Chrome"], launchOptions: { args: ciChromiumArgs } } },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined

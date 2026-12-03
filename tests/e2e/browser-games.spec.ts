@@ -30,12 +30,13 @@ test("Anarch detail links to the self-hosted build and the build renders", async
   const play = page.getByRole("link", { name: /PLAY ANARCH/i });
   await expect(play).toHaveAttribute(
     "href",
-    "/browser-games/anarch/play.html",
+    "/browser-games/anarch/play",
   );
   await play.click();
 
-  await expect(page).toHaveURL(/\/browser-games\/anarch\/play\.html$/);
-  const canvas = page.locator("canvas#canvas");
+  await expect(page).toHaveURL(/\/browser-games\/anarch\/play$/);
+  // The raw build runs inside the pocket's iframe; the canvas lives there.
+  const canvas = page.frameLocator('iframe[title="Anarch game canvas"]').locator("canvas");
   await expect(canvas).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1_500);
   const shot = await canvas.screenshot();
