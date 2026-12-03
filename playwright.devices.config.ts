@@ -24,7 +24,21 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium-desktop", use: { ...devices["Desktop Chrome"], launchOptions: { args: ciChromiumArgs } } },
-    { name: "firefox-desktop", use: { ...devices["Desktop Firefox"] } },
+    { name: "firefox-desktop", use: {
+      ...devices["Desktop Firefox"],
+      // Headless CI Firefox fails to create a WebGL context when it is
+      // out-of-process (engine aborts with "GL.contexts is undefined").
+      // Force in-process software WebGL so the boot matches desktop Firefox.
+      launchOptions: {
+        firefoxUserPrefs: {
+          "webgl.out-of-process": false,
+          "webgl.out-of-process.worker": false,
+          "webgl.disable": false,
+          "webgl.disable-software-rendering": false,
+          "gfx.webrender.software": true,
+        },
+      },
+    } },
     { name: "webkit-desktop", use: { ...devices["Desktop Safari"] } },
     { name: "android-chrome", use: { ...devices["Pixel 7"], launchOptions: { args: ciChromiumArgs } } },
     { name: "ios-safari", use: { ...devices["iPhone 15"] } },
